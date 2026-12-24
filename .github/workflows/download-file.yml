@@ -1,0 +1,41 @@
+name: Download requested file
+
+on:
+  workflow_dispatch:
+    inputs:
+      file_path:
+        description: "Repository-relative path of the file to package"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate requested path
+        shell: bash
+        env:
+          FILE_PATH: ${{ inputs.file_path }}
+        run: |
+          if [[ -z "$FILE_PATH" || "$FILE_PATH" = /* || "$FILE_PATH" == *".."* ]]; then
+            echo "Provide a safe repository-relative file path." >&2
+            exit 1
+          fi
+          if [[ ! -f "$FILE_PATH" ]]; then
+            echo "File not found: $FILE_PATH" >&2
+            exit 1
+          fi
+
+      - name: Upload file as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: requested-file
+          path: ${{ inputs.file_path }}
+          if-no-files-found: error
+          retention-days: 7
