@@ -61,3 +61,9 @@ Do not stop at discovering the workflow, finding a filename, or seeing a success
 - Link to the repository file or the specific workflow run when useful.
 - Report CI as successful only after verifying a completed successful run and the expected artifact.
 - Keep the user out of CI steps: use automatic triggers and inspect the result autonomously; never manually activate CI.
+
+## Mandatory content-verification gate
+- A repository document is not considered retrieved because its path exists, its filename is known, a workflow was discovered, or a prior artifact was successful. Before responding substantively to a lab-start request, the assistant must have the actual requested document bytes available and must inspect/extract its text and structure.
+- If the request path already matches .ci/request.txt but no verified artifact for the current request is available, follow the automatic two-push procedure above: set .ci/request.txt to the confirmed existing README.md path, then set it back to the exact requested document path. Never manually dispatch CI.
+- After each update, verify a new push-triggered run for that exact commit; poll until completed; verify its requested-file artifact; download and extract it; then inspect the extracted document. If any stage is missing, continue diagnosing/retrying only through permitted automatic pushes or clearly report the precise blocker. Do not substitute a previous lab artifact.
+- Do not tell the user the lab is ready to begin, summarize the assignment, or ask them to proceed until the correct document's contents have been inspected. Acknowledge any retrieval failure honestly and keep working on retrieval where possible.
